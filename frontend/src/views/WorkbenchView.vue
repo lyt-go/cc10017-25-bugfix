@@ -75,7 +75,7 @@
         <h3>登记{{ meta.entity }}</h3>
         <label v-for="field in meta.fields" :key="field" class="create-field">
           <span>{{ field }}</span>
-          <input v-model="createValues[field]" :data-testid="`create-${field}`" required />
+          <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="field !== '采集项目'" />
         </label>
         <div class="page-actions">
           <button class="btn" type="button" @click="showCreate = false">取消</button>
@@ -167,8 +167,16 @@ async function submitCreate() {
 
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
+  let remark: string | undefined
+  if (meta.remarkActions?.includes(action)) {
+    remark = window.prompt(`执行「${action}」，请输入作业单载明的采集项目编号（如 PROJ-0002）`) ?? ''
+    if (!remark.trim()) {
+      errorMessage.value = `已取消${action}：未填写采集项目`
+      return
+    }
+  }
   try {
-    const result = await applyAction(meta.key, Number(row.id), action)
+    const result = await applyAction(meta.key, Number(row.id), action, remark)
     if (!result.ok) throw new Error(result.message)
     await reload()
   } catch (error) {

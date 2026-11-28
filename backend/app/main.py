@@ -5,9 +5,10 @@
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.attribution import resolve_line_attribution
 from app.config import settings
 from app.cross_module import cross_module_chain, cross_module_summary
 from app.routers import ROUTERS
@@ -41,6 +42,20 @@ def get_cross_module_chain(
 ) -> dict[str, object]:
     """跨模块数据流：按项目聚合完整勘察业务流程。"""
     return cross_module_chain(project_id)
+
+
+@app.get("/api/cross-module/line-attribution")
+def get_line_attribution(
+    line_no: str = Query(default="", description="测线编号"),
+) -> dict[str, object]:
+    """测线归属裁定：正式归属以采集记录为准，备注提及仅作参考。
+
+    旧资料没有可确定工程时归属状态为“缺证”，仍返回参考备注供查证。
+    """
+    ruling = resolve_line_attribution(line_no)
+    if ruling is None:
+        raise HTTPException(status_code=404, detail=f"测线 {line_no} 不存在")
+    return ruling
 
 
 @app.get("/api/cross-module/summary")

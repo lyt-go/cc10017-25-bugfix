@@ -224,6 +224,35 @@
         </table>
       </details>
 
+      <!-- Seismic surveys -->
+      <details class="detail-section" v-if="chain.seismic_surveys.length || chain.seismic_survey_refs.length">
+        <summary>物探测线（正式 {{ chain.seismic_surveys.length }} 条 / 参考 {{ chain.seismic_survey_refs.length }} 条）</summary>
+        <table class="mini-table" v-if="chain.seismic_surveys.length">
+          <thead><tr><th>测线编号</th><th>测试方法</th><th>采集项目</th><th>归属依据</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr v-for="s in chain.seismic_surveys" :key="s.id">
+              <td>{{ s['测线编号'] }}</td>
+              <td>{{ s['测试方法'] }}</td>
+              <td>{{ s['采集项目'] }}</td>
+              <td>采集记录</td>
+              <td>{{ s.status }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table class="mini-table" v-if="chain.seismic_survey_refs.length">
+          <thead><tr><th>测线编号</th><th>测试方法</th><th>采集项目</th><th>归属依据</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr v-for="s in chain.seismic_survey_refs" :key="s.id" class="ref-row">
+              <td>{{ s['测线编号'] }}</td>
+              <td>{{ s['测试方法'] }}</td>
+              <td>{{ s['采集项目'] || '缺证' }}</td>
+              <td>备注提及，仅供参考</td>
+              <td>{{ s.status }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+
       <!-- Archives -->
       <details class="detail-section" v-if="chain.archives.length">
         <summary>数据归档（{{ chain.archives.length }}项）</summary>
@@ -313,6 +342,7 @@ onMounted(async () => {
   text-align: left;
 }
 .mini-table th { background: var(--color-surface-alt); font-weight: 600; }
+.ref-row { color: var(--color-muted); font-style: italic; }
 .empty-state { color: var(--color-muted); text-align: center; padding: 20px 0; }
 .error-text { color: var(--color-danger); padding: 16px; }
 </style>

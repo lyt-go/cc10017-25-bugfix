@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.attribution import formal_owner
 from app.store import store
 
 
@@ -69,8 +70,13 @@ def cross_module_chain(project_id: str = "") -> dict[str, Any]:
         ]
         chain["survey_points"] = [sp for sp in survey_points if sp.get("所属项目") == proj_id]
         chain["profiles"] = [pf for pf in profiles if pf.get("所属项目") == proj_id]
+        # 测线归属以采集记录为准：备注提及相邻标段不算归属，只列入参考。
         chain["seismic_surveys"] = [s for s in seismic
-                                    if proj_id in str(s.get("备注说明", ""))]
+                                    if formal_owner(s) == proj_id]
+        chain["seismic_survey_refs"] = [
+            s for s in seismic
+            if formal_owner(s) != proj_id and proj_id in str(s.get("备注说明", ""))
+        ]
         chain["param_stats"] = [
             ps for ps in param_stats
             if proj_id in str(ps.get("统计范围", ""))

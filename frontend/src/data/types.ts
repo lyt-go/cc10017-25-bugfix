@@ -17,6 +17,8 @@ export type ModuleMeta = {
   statuses: string[]
   actions: string[]
   actionTargets: Record<string, string>
+  /** 执行时需要补充备注（如补登采集填写作业单项目）的动作 */
+  remarkActions?: string[]
   metrics: string[]
 }
 
